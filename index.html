@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR코드 생성기 - 무료 온라인 QR코드 만들기</title>
+<meta name="description" content="텍스트, URL, Wi-Fi 정보를 QR코드로 변환하세요. 무료, 빠르고 간편합니다.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-alt: #F3F2EE;
+  --text: #1A1A18;
+  --text-muted: #6B6B65;
+  --text-hint: #9E9E96;
+  --accent: #2D5BE3;
+  --accent-light: #E8EEFB;
+  --accent-hover: #1E4AD4;
+  --border: #E5E4DF;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+}
+
+body {
+  font-family: 'Noto Sans KR', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  text-align: center;
+  padding: 48px 20px 32px;
+}
+.header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.header h1 span { color: var(--accent); }
+.header p {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+}
+
+.input-panel { padding: 28px; }
+
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.tab {
+  flex: 1;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.input-group { margin-bottom: 20px; }
+.input-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.input-group input,
+.input-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  -webkit-appearance: none;
+}
+.input-group input:focus,
+.input-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+.input-group textarea { resize: vertical; min-height: 100px; }
+.input-group input::placeholder,
+.input-group textarea::placeholder { color: var(--text-hint); }
+
+.char-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-hint);
+  text-align: right;
+  margin-top: 6px;
+}
+
+.size-options { display: flex; gap: 8px; }
+.size-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.size-btn:hover { border-color: var(--accent); color: var(--text); }
+.size-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.size-hint {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.size-hint-visual {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.size-hint-box {
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.35s ease, height 0.35s ease;
+  opacity: 0.15;
+  position: absolute;
+}
+.size-hint-box-inner {
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.35s ease, height 0.35s ease;
+  opacity: 0.7;
+  position: absolute;
+}
+.size-hint-info { flex: 1; min-width: 0; }
+.size-hint-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.size-hint-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.size-hint-physical {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-hint);
+  margin-top: 3px;
+}
+
+.generate-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.generate-btn:hover { background: var(--accent-hover); }
+.generate-btn:active { transform: scale(0.98); }
+
+.preview-panel {
+  background: var(--surface-alt);
+  border-left: 1px solid var(--border);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+}
+
+.qr-placeholder {
+  width: 200px;
+  height: 200px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-hint);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+  line-height: 1.5;
+}
+
+#qr-output {
+  display: none;
+}
+#qr-output canvas,
+#qr-output svg {
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.download-btns {
+  display: none;
+  gap: 8px;
+  margin-top: 16px;
+}
+.dl-btn {
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.dl-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 18px 20px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-hint);
+}
+.footer-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.footer-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ========== MOBILE ========== */
+@media (max-width: 680px) {
+  .header { padding: 32px 16px 20px; }
+  .header h1 { font-size: 26px; }
+  .header p { font-size: 14px; }
+  .container { padding: 0 12px 40px; }
+  .card { border-radius: 12px; }
+
+  .workspace { grid-template-columns: 1fr; }
+
+  .preview-panel {
+    border-left: none;
+    border-bottom: 1px solid var(--border);
+    min-height: auto;
+    padding: 24px 20px;
+    order: -1;
+  }
+  .qr-placeholder { width: 160px; height: 160px; font-size: 12px; }
+  .input-panel { padding: 20px 16px; }
+  .tab { padding: 10px 8px; font-size: 14px; }
+  .size-options { gap: 6px; }
+  .size-btn { padding: 12px 6px; font-size: 13px; }
+  .size-hint { gap: 12px; padding: 12px 14px; }
+  .size-hint-visual { width: 50px; height: 50px; }
+  .generate-btn { padding: 16px; font-size: 16px; border-radius: 12px; }
+
+  .download-btns {
+    width: 100%;
+  }
+  .dl-btn {
+    flex: 1;
+    text-align: center;
+    padding: 14px 16px;
+    font-size: 14px;
+  }
+
+  .footer { flex-wrap: wrap; gap: 12px 20px; padding: 16px; }
+}
+
+@media (max-width: 360px) {
+  .header h1 { font-size: 22px; }
+  .size-btn { font-size: 12px; padding: 10px 4px; }
+  .size-options { gap: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span>QR</span> 코드 생성기</h1>
+  <p>텍스트, URL, Wi-Fi 정보를 QR코드로 변환하세요</p>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="workspace">
+      <div class="input-panel">
+        <div class="tab-bar">
+          <button class="tab active" data-tab="url" onclick="switchTab('url')">URL</button>
+          <button class="tab" data-tab="text" onclick="switchTab('text')">텍스트</button>
+          <button class="tab" data-tab="wifi" onclick="switchTab('wifi')">Wi-Fi</button>
+        </div>
+
+        <div class="tab-content active" id="tab-url">
+          <div class="input-group">
+            <label>웹사이트 주소</label>
+            <input type="url" id="url-input" placeholder="https://example.com" oninput="updateCount('url-input')">
+            <div class="char-count"><span id="url-input-count">0</span>자</div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-text">
+          <div class="input-group">
+            <label>텍스트 내용</label>
+            <textarea id="text-input" placeholder="QR코드에 담을 텍스트를 입력하세요" oninput="updateCount('text-input')"></textarea>
+            <div class="char-count"><span id="text-input-count">0</span>자</div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-wifi">
+          <div class="input-group">
+            <label>네트워크 이름 (SSID)</label>
+            <input type="text" id="wifi-ssid" placeholder="Wi-Fi 이름">
+          </div>
+          <div class="input-group">
+            <label>비밀번호</label>
+            <input type="password" id="wifi-pass" placeholder="Wi-Fi 비밀번호">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>QR코드 크기</label>
+          <div class="size-options">
+            <button class="size-btn" onclick="setSize(128, this)">작게</button>
+            <button class="size-btn active" onclick="setSize(200, this)">보통</button>
+            <button class="size-btn" onclick="setSize(300, this)">크게</button>
+            <button class="size-btn" onclick="setSize(500, this)">최대</button>
+          </div>
+          <div class="size-hint">
+            <div class="size-hint-visual">
+              <div class="size-hint-box" id="size-box-outer" style="width:40px;height:40px;"></div>
+              <div class="size-hint-box-inner" id="size-box-inner" style="width:28px;height:28px;"></div>
+            </div>
+            <div class="size-hint-info">
+              <div class="size-hint-label" id="size-label">200 x 200px</div>
+              <div class="size-hint-desc" id="size-desc">명함, 전단지 인쇄에 적합</div>
+              <div class="size-hint-physical" id="size-physical">실제 크기: 약 5.3 x 5.3cm (96dpi)</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="generate-btn" onclick="generateQR()">QR코드 생성하기</button>
+      </div>
+
+      <div class="preview-panel" id="preview-panel">
+        <div class="qr-placeholder" id="placeholder">
+          내용을 입력하고<br>생성 버튼을 눌러주세요
+        </div>
+        <div id="qr-output"></div>
+        <div class="download-btns" id="download-btns">
+          <button class="dl-btn" onclick="downloadAs('png')">PNG 다운로드</button>
+          <button class="dl-btn" onclick="downloadAs('svg')">SVG 다운로드</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-item"><div class="footer-dot"></div>즉시 생성</div>
+    <div class="footer-item"><div class="footer-dot"></div>서버 전송 없음</div>
+    <div class="footer-item"><div class="footer-dot"></div>영구 사용</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+<script>
+var currentTab = 'url';
+var qrSize = 200;
+var qrCodeInstance = null;
+
+var sizeData = {
+  128: {
+    outer: 28, inner: 18,
+    label: '128 x 128px',
+    desc: '카카오톡, SNS 공유용으로 적합',
+    physical: '실제 크기: 약 3.4 x 3.4cm (96dpi)'
+  },
+  200: {
+    outer: 40, inner: 28,
+    label: '200 x 200px',
+    desc: '명함, 전단지 인쇄에 적합',
+    physical: '실제 크기: 약 5.3 x 5.3cm (96dpi)'
+  },
+  300: {
+    outer: 50, inner: 36,
+    label: '300 x 300px',
+    desc: '포스터, A4 인쇄물에 적합',
+    physical: '실제 크기: 약 7.9 x 7.9cm (96dpi)'
+  },
+  500: {
+    outer: 58, inner: 44,
+    label: '500 x 500px',
+    desc: '현수막, 대형 배너 인쇄에 적합',
+    physical: '실제 크기: 약 13.2 x 13.2cm (96dpi)'
+  }
+};
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelector('[data-tab="'+tab+'"]').classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function setSize(size, btn) {
+  qrSize = size;
+  document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+
+  var d = sizeData[size];
+  document.getElementById('size-box-outer').style.width = d.outer + 'px';
+  document.getElementById('size-box-outer').style.height = d.outer + 'px';
+  document.getElementById('size-box-inner').style.width = d.inner + 'px';
+  document.getElementById('size-box-inner').style.height = d.inner + 'px';
+  document.getElementById('size-label').textContent = d.label;
+  document.getElementById('size-desc').textContent = d.desc;
+  document.getElementById('size-physical').textContent = d.physical;
+}
+
+function updateCount(id) {
+  var el = document.getElementById(id);
+  var counter = document.getElementById(id + '-count');
+  if (el && counter) counter.textContent = el.value.length;
+}
+
+function getInputValue() {
+  if (currentTab === 'url') return document.getElementById('url-input').value.trim();
+  if (currentTab === 'text') return document.getElementById('text-input').value.trim();
+  if (currentTab === 'wifi') {
+    var ssid = document.getElementById('wifi-ssid').value.trim();
+    var pass = document.getElementById('wifi-pass').value.trim();
+    if (!ssid) return '';
+    return 'WIFI:T:WPA;S:' + ssid + ';P:' + pass + ';;';
+  }
+  return '';
+}
+
+function generateQR() {
+  var value = getInputValue();
+  if (!value) { alert('내용을 입력해주세요.'); return; }
+
+  var placeholder = document.getElementById('placeholder');
+  var output = document.getElementById('qr-output');
+  var downloadBtns = document.getElementById('download-btns');
+  var previewPanel = document.getElementById('preview-panel');
+
+  placeholder.style.display = 'none';
+  output.innerHTML = '';
+  output.style.display = 'block';
+
+  var isMobile = window.innerWidth <= 680;
+  var displaySize = isMobile ? Math.min(180, qrSize) : Math.min(220, qrSize);
+
+  /* 인식률 극대화 설정:
+     - type: 'canvas' → 픽셀 정렬이 정확해 스캐너 인식률이 높음
+     - margin: 4모듈 → QR 표준 권장 quiet zone (여백)
+     - qrOptions.errorCorrectionLevel: 'H' → 최고 오류 정정 (30%까지 복원)
+     - dotsOptions.type: 'square' → 사각 도트가 인식률 가장 높음
+     - cornersSquareOptions.type: 'square' → 파인더 패턴도 표준 사각형
+     - cornersDotOptions.type: 'square' → 코너 도트도 표준
+     - 색상: 순수 검정(#000000) + 순수 흰색(#FFFFFF) → 대비 극대화
+  */
+  qrCodeInstance = new QRCodeStyling({
+    width: qrSize,
+    height: qrSize,
+    type: 'canvas',
+    data: value,
+    margin: Math.max(Math.round(qrSize * 0.06), 8),
+    qrOptions: {
+      errorCorrectionLevel: 'H',
+      mode: undefined,
+      typeNumber: 0
+    },
+    dotsOptions: {
+      color: '#000000',
+      type: 'square'
+    },
+    backgroundOptions: {
+      color: '#FFFFFF'
+    },
+    cornersSquareOptions: {
+      color: '#000000',
+      type: 'square'
+    },
+    cornersDotOptions: {
+      color: '#000000',
+      type: 'square'
+    }
+  });
+
+  qrCodeInstance.append(output);
+
+  setTimeout(function() {
+    var canvas = output.querySelector('canvas');
+    if (canvas) {
+      canvas.style.width = displaySize + 'px';
+      canvas.style.height = displaySize + 'px';
+      canvas.style.borderRadius = '8px';
+      canvas.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)';
+    }
+    downloadBtns.style.display = 'flex';
+
+    if (isMobile) {
+      previewPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 100);
+}
+
+function downloadAs(format) {
+  if (!qrCodeInstance) return;
+
+  if (format === 'png') {
+    qrCodeInstance.download({
+      name: 'qrcode_' + qrSize + 'px',
+      extension: 'png'
+    });
+  } else if (format === 'svg') {
+    /* SVG 다운로드를 위해 별도 인스턴스 생성 (SVG 타입) */
+    var value = getInputValue();
+    var svgInstance = new QRCodeStyling({
+      width: qrSize,
+      height: qrSize,
+      type: 'svg',
+      data: value,
+      margin: Math.max(Math.round(qrSize * 0.06), 8),
+      qrOptions: {
+        errorCorrectionLevel: 'H',
+        typeNumber: 0
+      },
+      dotsOptions: {
+        color: '#000000',
+        type: 'square'
+      },
+      backgroundOptions: {
+        color: '#FFFFFF'
+      },
+      cornersSquareOptions: {
+        color: '#000000',
+        type: 'square'
+      },
+      cornersDotOptions: {
+        color: '#000000',
+        type: 'square'
+      }
+    });
+    svgInstance.download({
+      name: 'qrcode_' + qrSize + 'px',
+      extension: 'svg'
+    });
+  }
+}
+</script>
+
+</body>
+</html>
